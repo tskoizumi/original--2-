@@ -13,10 +13,16 @@
     <header>
         <a href="/"><img src="/img/logo.png" width="30"></a>
         <h1>ScholarShop</h1>
-        <a href="/new_item">出品</a>
-        <a href="/login">ログイン</a>
-        <a href="/register">登録</a>
-        <a href="/notifications">通知:<%= 1 %>件</a>
+        <% if current_user %>
+            <p>ようこそ、<%= current_user.name %>さん</p>
+            <a href="/new_item">出品</a>
+            <a href="/register">登録</a>
+            <a href="/logout">ログアウト</a>
+        <% else %>
+            <a href="/login">ログイン</a>
+            <a href="/register">登録</a>    
+        <% end %>
+        <a href="/notifications">通知:<%= 1 %>件</a>  <!--あとで実装する -->
         </header>
     <main>
         <%= yield %>

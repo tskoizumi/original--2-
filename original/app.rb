@@ -24,3 +24,50 @@ get '/item/:id' do
     @item_id = params[:id]
     erb:item
 end
+
+post '/register' do
+    user = User.create(name: params[:name], email: params[:email], password: params[:password], point: 99999)
+    session[:user_id] = user.id
+    redirect '/'
+end
+
+post '/login' do
+  user = User.find_by(email: params[:email])
+  if user && user.authenticate(params[:password])
+    session[:user_id] = user.id
+    redirect '/'
+  else
+    redirect '/login'
+  end
+end
+
+post '/new_item' do
+    redirect '/login' unless current_user
+    image = params[:image]
+    filename = Time.now.strftime('%Y%m%d%H%M%S') + "_" + image[:filename]
+    File.open("./public/img/#{filename}", 'wb') do |f|
+        f.write(image[:tempfile].read)
+    end
+    Item.create(
+        name: params[:name],
+        explanation: params[:explanation],
+        price: params[:price],
+        locker_pass: params[:locker_pass],
+        image: "/uploads/#{filename}",
+        user_id: current_user.id
+    )
+    redirect '/'
+end
+
+get '/logout' do
+    session.clear
+    redirect '/'
+end
+
+enable :sessions
+
+helpers do
+  def current_user
+    User.find_by(id: session[:user_id])
+  end
+end
